@@ -60,6 +60,11 @@ ek new Booking --auth identity --db sqlite --email smtp --jobs hosted --agents c
 5. **Customer data requests without accounts.** Ekin's export and erase are for signed-in users.
    Customers here are rows with an email, so export and erase by email were built on the owner side.
 
+6. **CI's container job fails on a fresh `--email smtp` project.** The generated `ci.yml` writes
+   only `DATAPROTECTION_CERTIFICATE` to `.env`, but `compose.yaml` also requires `EMAIL_FROM` and
+   `SMTP_HOST`, so `docker compose up` stops before it starts. Two lines in `ci.yml` fixed it here;
+   the template should write them (or make them optional with `--email smtp`).
+
 ## Excess: what came along and was not needed
 
 1. **The notes example is woven through everything.** Removing it touched about 40 files: global
