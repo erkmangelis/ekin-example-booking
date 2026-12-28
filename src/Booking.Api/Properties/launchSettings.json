@@ -1,6 +1,19 @@
 {
   "$schema": "https://json.schemastore.org/launchsettings.json",
   "profiles": {
+    "demo": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+      "launchUrl": "",
+      "applicationUrl": "http://localhost:5080",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Demo__Enabled": "true",
+        "Booking__PublicUrl": "http://localhost:5080",
+        "BreachedPasswords__Enabled": "false"
+      }
+    },
     "http": {
       "commandName": "Project",
       "dotnetRunMessages": true,

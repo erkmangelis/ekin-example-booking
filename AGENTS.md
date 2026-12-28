@@ -11,6 +11,11 @@ template with these options:
 - Email: SMTP through MailKit, or the log in Development (`src/Booking.Api/Infrastructure/Email`).
 - Jobs: an in-process queue and cron schedules on hosted services (`src/Booking.Api/Infrastructure/Jobs`).
 
+It is an example app: appointment booking for a small business (`docs/needs.md` says what it must
+do). The web app in `web/` (React, Vite, TypeScript) builds into the API's `wwwroot` folder (ignored by
+git), which the API serves. `src/Booking.Api/Demo/` is demo-only machinery (a database copy per visitor) that a
+real deployment leaves off with `Demo:Enabled=false`; keep it out of the booking code.
+
 ## Commands
 
 Run these before you say a change is done. All must pass.
@@ -49,7 +54,8 @@ fits the task instead of improvising:
   versioned group in `Program.cs`. Add a version only for a breaking change, and map only the
   endpoints that change to it with `MapToApiVersion`; see `docs/api.md`.
 - Endpoints return `TypedResults`. Errors are ProblemDetails (`TypedResults.Problem`), never plain strings.
-- Validate request contracts with DataAnnotations; the built-in validation runs them.
+- Validate request contracts with DataAnnotations; the built-in validation runs them, but only on
+  `public` types: it skips internal records without a warning.
 - Request contracts list only the fields a client may set. Never bind an entity directly.
 - Settings are typed options classes with `ValidateOnStart`. No secrets in appsettings files.
 - Use the injected `TimeProvider`, not `DateTime.Now`, so tests can control time (analyzer EK0001).
@@ -63,15 +69,21 @@ fits the task instead of improvising:
 - Work that only one instance may do at a time takes an `IDistributedLock` and skips when it is held.
 - Never set `CreatedAt`, `UpdatedAt` or `DeletedAt` (or the `*By` fields) by hand, and never hard-delete
   a soft-deletable entity: `AuditableEntityInterceptor` does both on save. See `docs/database.md`.
+  The booking entities do not use those interfaces: `Appointment.CreatedAt` is the time of booking,
+  which `BookingService` and the sample data set.
 - Queries go through EF Core. Hand-written SQL (Dapper) is only for a measured hot read path; follow
   `docs/dapper.md`, which keeps the soft-delete filter and parameters.
-- Every write of a note goes through `NoteService` (`Features/Notes`), whatever the API style:
-  it checks limits and ownership, and removes cache entries and publishes events and messages.
-  Endpoints only turn its `NoteResult` into their protocol's answer.
+- Every booking change goes through `BookingService` (`Features/Bookings`): it re-checks the time
+  inside a write transaction, and the unique index `IX_Appointments_NoDoubleBooking` is the last
+  guard against two bookings for one person and start. Free times come only from `Availability.For`,
+  a pure function with unit tests; never compute them a second way. Endpoints only turn a
+  `BookingError` into a problem with `BookingProblems`.
+- Times are stored in UTC and shown in the business's time zone (`BusinessClock`); days and hours
+  that the owner types are local. Never use the server's or the browser's zone for business times.
 - Call other services only through a client registered with `AddOutboundClient`, naming the hosts
   it may call. Never `new HttpClient()`, and never follow redirects. See `docs/outbound-http.md`.
-- Send email by rendering a message with `EmailTemplates` (add a method for a new message) and
-  passing it to `IEmailTransport`. Never build HTML by hand from user input.
+- Send email by rendering a message with `EmailTemplates` (account email) or `BookingEmailTemplates`
+  (booking email; add a method for a new message) and passing it to `IEmailTransport`. Never build HTML by hand from user input.
 - Client-facing text in problem responses is English in code with a matching entry in
   `Resources/Messages.resx` and every `Messages.<language>.resx`; `MessagesTests` checks the keys.
   Never change the formatting culture per request, and compare identifiers ordinally. See
@@ -99,12 +111,16 @@ fits the task instead of improvising:
   Log security events through `SecurityLog`, never with a user's email. See `docs/account-security.md`.
 - Guard admin endpoints with `.RequirePermission(Permissions.X)`, never with role names. Roles map
   to permissions in `Features/Auth/Permissions.cs`; add a permission there for a new admin action.
-- Endpoints an API key may call use a user-or-key policy (`services.AddUserOrKeyPolicy(name, scope)`,
-  see `AddNotes`) with a scope from `ApiKeyScopes`. Everything else stays user-only, so keys never
-  manage keys or reach admin endpoints.
-- Check ownership with the resource policy (`NotePolicies.Owner` is the example) and answer 404,
-  not 403, for another user's resource.
-- Add an integration test proving one user cannot read or change another user's data.
+- Endpoints an API key may call use a user-or-key policy (`services.AddUserOrKeyPolicy(name, scope)`)
+  with a scope from `ApiKeyScopes`. No booking endpoint takes a key yet, so keys never manage keys
+  or reach admin or owner endpoints.
+- Customers have no account: a booking is reached only through the secret in its manage link
+  (`ManageToken`, stored hashed), and an unknown token answers 404. The owner side (`/v1/owner`)
+  needs `Permissions.BookingsManage`. Public endpoints never return another customer's details.
+- Sign-up is closed (`Identity:AllowRegistration` is false); the owner account comes from the seeder
+  or an admin. Do not open it in Production.
+- Add an integration test proving a customer cannot reach another customer's booking and that the
+  owner side refuses users without the permission (`BookingTests`, `OwnerTests`).
 
 ## Before you stop
 

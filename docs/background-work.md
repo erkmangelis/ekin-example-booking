@@ -36,11 +36,11 @@ A job is work that runs outside the request that asked for it: an import, a repo
 service. The app has two kinds, both in `src/Booking.Api/Infrastructure/Jobs`:
 
 - **Queued jobs** implement `IJob<TArgs>` and are queued with `IJobQueue.EnqueueAsync<TJob, TArgs>(args)`.
-  `ImportNotesJob` is the example: `POST /v1/notes/imports` answers 202 with the job's id, and the job
-  creates the notes.
+  `SendBookingEmailsJob` is the example: a booking or a cancellation queues it, so the request
+  answers before the email goes out.
 - **Recurring jobs** implement `IRecurringJob` and run on a cron schedule in UTC. Register one with
-  `services.AddRecurringJob<TJob>(name, cron)`. `PurgeDeletedNotesJob` is the example: every day at
-  03:00 it removes notes deleted more than 30 days ago.
+  `services.AddRecurringJob<TJob>(name, cron)`. `SendBookingEmailsJob` is also the example here:
+  every minute it sends the reminders that came due and any confirmation a queued run missed.
 
 Arguments must survive a round trip through JSON: records of ids and values, with arrays rather than
 interface-typed lists. Never pass an entity or a service; look it up in the job. A job class is
@@ -48,26 +48,27 @@ resolved from a scope of its own for each run, so it can take the database conte
 service in its constructor.
 
 Change a schedule without a deploy through settings, for example
-`Jobs__Schedules__purge-deleted-notes="0 4 * * *"`. Five fields: minute, hour, day of month, month,
+`Jobs__Schedules__booking-emails="*/5 * * * *"`. Five fields: minute, hour, day of month, month,
 day of week.
 
 ### Running a job's effect once
 
 Any job can run more than once: a retry after it failed half-way, a second delivery after a crash, a
 requeue. Some work is naturally safe to repeat (delete what is expired). For the rest, wrap it in
-`JobIdempotency.RunOnceAsync(jobName, key, work)` with a key that names this piece of work, the way
-`ImportNotesJob` uses the import's id:
+`JobIdempotency.RunOnceAsync(jobName, key, work)` with a key that names this piece of work:
 
 ```csharp
-await idempotency.RunOnceAsync(nameof(ImportNotesJob), import.ImportId.ToString(), token => ImportAsync(import, token), cancellationToken);
+await idempotency.RunOnceAsync(nameof(ImportJob), import.ImportId.ToString(), token => ImportAsync(import, token), cancellationToken);
 ```
 
 A run with a key that already finished does nothing and returns false.
 The key and the work's database changes commit in one transaction, so a crash in the middle leaves
 neither, and the retry starts clean. Effects outside the database (an email, a payment) are not part
 of that transaction: pass the key on to the service that does them if it accepts one.
-`JobIdempotencyTests` proves that running an import twice creates its notes once, even when one was
-deleted in between.
+The booking emails do not use it: each appointment row records when its confirmation, reminder and
+cancellation went out (`ConfirmationSentAt` and the rest), the sweep sends only what is unrecorded,
+and the `booking-emails` lock keeps two runs apart. A crash between sending and recording can send
+one email twice, which is the usual trade for email (`BookingTests` checks a reminder goes once).
 
 ### Retries and failed jobs
 

@@ -72,32 +72,11 @@
   <data name="ValidationUrl" xml:space="preserve">
     <value>{0} alanı geçerli bir http, https veya ftp adresi değil.</value>
   </data>
-  <data name="ValidationNoteSort" xml:space="preserve">
-    <value>En fazla {0} alana göre sıralayın ({1}); azalan sıra için alanın önüne '-' koyun.</value>
-  </data>
   <data name="RateLimitTitle" xml:space="preserve">
     <value>Çok fazla istek</value>
   </data>
   <data name="RateLimitDetail" xml:space="preserve">
     <value>Bu istemci için istek sınırına ulaşıldı. Daha sonra tekrar deneyin.</value>
-  </data>
-  <data name="NotePreconditionFailedTitle" xml:space="preserve">
-    <value>Ön koşul sağlanmadı</value>
-  </data>
-  <data name="NotePreconditionFailedDetail" xml:space="preserve">
-    <value>If-Match notun güncel sürümünü göstermiyor. Notu yeniden okuyup değişikliğinizi tekrar uygulayın.</value>
-  </data>
-  <data name="NoteEditConflictTitle" xml:space="preserve">
-    <value>Düzenleme çakışması</value>
-  </data>
-  <data name="NoteEditConflictDetail" xml:space="preserve">
-    <value>Not, siz okuduktan sonra değişti. Yeniden okuyup değişikliğinizi tekrar uygulayın.</value>
-  </data>
-  <data name="NoteDuplicateTitleTitle" xml:space="preserve">
-    <value>Başlık zaten kullanılıyor</value>
-  </data>
-  <data name="NoteDuplicateTitleDetail" xml:space="preserve">
-    <value>Bu başlıkla bir not zaten var.</value>
   </data>
   <data name="ReauthenticationTitle" xml:space="preserve">
     <value>Siz olduğunuzu doğrulayın</value>
@@ -119,5 +98,86 @@
   </data>
   <data name="BreachedPassword" xml:space="preserve">
     <value>Bu parola bir veri sızıntısında yer aldı, bu yüzden saldırganlar önce onu dener. Başka bir parola seçin.</value>
+  </data>
+  <data name="BookingServiceNotFoundTitle" xml:space="preserve">
+    <value>Hizmet bulunamadı</value>
+  </data>
+  <data name="BookingServiceNotFoundDetail" xml:space="preserve">
+    <value>Bu hizmet sunulmuyor.</value>
+  </data>
+  <data name="BookingStaffNotFoundTitle" xml:space="preserve">
+    <value>Ekip üyesi bulunamadı</value>
+  </data>
+  <data name="BookingStaffNotFoundDetail" xml:space="preserve">
+    <value>Bu kişi bu hizmeti vermiyor.</value>
+  </data>
+  <data name="BookingOutsideWindowTitle" xml:space="preserve">
+    <value>Randevu alınamaz</value>
+  </data>
+  <data name="BookingOutsideWindowDetail" xml:space="preserve">
+    <value>Bu gün randevu alınabilecek aralığın dışında.</value>
+  </data>
+  <data name="BookingSlotTakenTitle" xml:space="preserve">
+    <value>Bu saat artık boş değil</value>
+  </data>
+  <data name="BookingSlotTakenDetail" xml:space="preserve">
+    <value>Bu saati az önce başka biri aldı ya da artık uygun değil. Başka bir saat seçin.</value>
+  </data>
+  <data name="BookingTooLateTitle" xml:space="preserve">
+    <value>Çevrim içi iptal için çok geç</value>
+  </data>
+  <data name="BookingTooLateDetail" xml:space="preserve">
+    <value>Çevrim içi iptal süresi geçti. Lütfen işletmeyi arayın.</value>
+  </data>
+  <data name="BookingAlreadyCancelledTitle" xml:space="preserve">
+    <value>Zaten iptal edildi</value>
+  </data>
+  <data name="BookingAlreadyCancelledDetail" xml:space="preserve">
+    <value>Bu randevu artık geçerli değil.</value>
+  </data>
+  <data name="BookingNotAllowedTitle" xml:space="preserve">
+    <value>İzin verilmiyor</value>
+  </data>
+  <data name="BookingNotAllowedDetail" xml:space="preserve">
+    <value>Bu randevuda bu değişiklik yapılamaz.</value>
+  </data>
+  <data name="BookingBadRangeTitle" xml:space="preserve">
+    <value>Geçersiz tarih aralığı</value>
+  </data>
+  <data name="BookingBadRangeDetail" xml:space="preserve">
+    <value>Aralık ileriye doğru olmalı ve en çok 62 gün kapsamalı.</value>
+  </data>
+  <data name="BookingUnknownTimeZoneTitle" xml:space="preserve">
+    <value>Bilinmeyen saat dilimi</value>
+  </data>
+  <data name="BookingUnknownTimeZoneDetail" xml:space="preserve">
+    <value>Europe/London gibi bir IANA saat dilimi kullanın.</value>
+  </data>
+  <data name="BookingUnknownColourTitle" xml:space="preserve">
+    <value>Bilinmeyen renk</value>
+  </data>
+  <data name="BookingUnknownColourDetail" xml:space="preserve">
+    <value>Şunlardan birini kullanın: {0}.</value>
+  </data>
+  <data name="BookingBadHoursTitle" xml:space="preserve">
+    <value>Geçersiz çalışma saatleri</value>
+  </data>
+  <data name="BookingUnknownDayDetail" xml:space="preserve">
+    <value>Bilinmeyen gün.</value>
+  </data>
+  <data name="BookingBadHoursDetail" xml:space="preserve">
+    <value>{0} günündeki saatler başladıktan sonra bitmeli ve çakışmamalı.</value>
+  </data>
+  <data name="DemoExpiredTitle" xml:space="preserve">
+    <value>Demonun süresi doldu</value>
+  </data>
+  <data name="DemoExpiredDetail" xml:space="preserve">
+    <value>Demo kopyanızın süresi doldu ya da hiç oluşturulmadı. Yenisi için sayfayı yenileyin.</value>
+  </data>
+  <data name="DemoFullTitle" xml:space="preserve">
+    <value>Demo dolu</value>
+  </data>
+  <data name="DemoFullDetail" xml:space="preserve">
+    <value>Demo şu anda yoğun. Birkaç dakika sonra yeniden deneyin.</value>
   </data>
 </root>

@@ -38,8 +38,8 @@ internal static class ApiKeyScopes
 {
     public const string ClaimType = "scope";
 
-    public const string NotesRead = "notes:read";
-    public const string NotesWrite = "notes:write";
+    /// <summary>Read the appointment calendar, for example from a script that prints tomorrow's list.</summary>
+    public const string AppointmentsRead = "appointments:read";
 
-    public static readonly string[] All = [NotesRead, NotesWrite];
+    public static readonly string[] All = [AppointmentsRead];
 }

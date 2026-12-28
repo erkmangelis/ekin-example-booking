@@ -80,33 +80,11 @@
     <value>The {0} field is not a valid fully-qualified http, https, or ftp URL.</value>
     <comment>UrlAttribute's default message.</comment>
   </data>
-  <data name="ValidationNoteSort" xml:space="preserve">
-    <value>Sort by up to {0} of {1}, each optionally prefixed with '-' for descending.</value>
-    <comment>NoteFilter's sort check.</comment>
-  </data>
   <data name="RateLimitTitle" xml:space="preserve">
     <value>Too many requests</value>
   </data>
   <data name="RateLimitDetail" xml:space="preserve">
     <value>The rate limit for this caller was reached. Try again later.</value>
-  </data>
-  <data name="NotePreconditionFailedTitle" xml:space="preserve">
-    <value>Precondition failed</value>
-  </data>
-  <data name="NotePreconditionFailedDetail" xml:space="preserve">
-    <value>If-Match does not name the note's current version. Read it again and reapply your change.</value>
-  </data>
-  <data name="NoteEditConflictTitle" xml:space="preserve">
-    <value>Edit conflict</value>
-  </data>
-  <data name="NoteEditConflictDetail" xml:space="preserve">
-    <value>The note changed since you read it. Read it again and reapply your change.</value>
-  </data>
-  <data name="NoteDuplicateTitleTitle" xml:space="preserve">
-    <value>Duplicate title</value>
-  </data>
-  <data name="NoteDuplicateTitleDetail" xml:space="preserve">
-    <value>A note with this title already exists.</value>
   </data>
   <data name="ReauthenticationTitle" xml:space="preserve">
     <value>Confirm it is you</value>
@@ -128,5 +106,86 @@
   </data>
   <data name="BreachedPassword" xml:space="preserve">
     <value>This password has appeared in a data breach, so attackers try it first. Choose another one.</value>
+  </data>
+  <data name="BookingServiceNotFoundTitle" xml:space="preserve">
+    <value>Service not found</value>
+  </data>
+  <data name="BookingServiceNotFoundDetail" xml:space="preserve">
+    <value>That service is not offered.</value>
+  </data>
+  <data name="BookingStaffNotFoundTitle" xml:space="preserve">
+    <value>Team member not found</value>
+  </data>
+  <data name="BookingStaffNotFoundDetail" xml:space="preserve">
+    <value>That person does not offer this service.</value>
+  </data>
+  <data name="BookingOutsideWindowTitle" xml:space="preserve">
+    <value>Not bookable</value>
+  </data>
+  <data name="BookingOutsideWindowDetail" xml:space="preserve">
+    <value>That day is outside the booking window.</value>
+  </data>
+  <data name="BookingSlotTakenTitle" xml:space="preserve">
+    <value>Time no longer free</value>
+  </data>
+  <data name="BookingSlotTakenDetail" xml:space="preserve">
+    <value>Someone else just took that time, or it is no longer available. Pick another.</value>
+  </data>
+  <data name="BookingTooLateTitle" xml:space="preserve">
+    <value>Too late to cancel online</value>
+  </data>
+  <data name="BookingTooLateDetail" xml:space="preserve">
+    <value>The online cancellation window has passed. Please call the business.</value>
+  </data>
+  <data name="BookingAlreadyCancelledTitle" xml:space="preserve">
+    <value>Already cancelled</value>
+  </data>
+  <data name="BookingAlreadyCancelledDetail" xml:space="preserve">
+    <value>This appointment is no longer active.</value>
+  </data>
+  <data name="BookingNotAllowedTitle" xml:space="preserve">
+    <value>Not allowed</value>
+  </data>
+  <data name="BookingNotAllowedDetail" xml:space="preserve">
+    <value>This change is not possible for this appointment.</value>
+  </data>
+  <data name="BookingBadRangeTitle" xml:space="preserve">
+    <value>Bad date range</value>
+  </data>
+  <data name="BookingBadRangeDetail" xml:space="preserve">
+    <value>The range must run forwards and cover at most 62 days.</value>
+  </data>
+  <data name="BookingUnknownTimeZoneTitle" xml:space="preserve">
+    <value>Unknown time zone</value>
+  </data>
+  <data name="BookingUnknownTimeZoneDetail" xml:space="preserve">
+    <value>Use an IANA time zone such as Europe/London.</value>
+  </data>
+  <data name="BookingUnknownColourTitle" xml:space="preserve">
+    <value>Unknown colour</value>
+  </data>
+  <data name="BookingUnknownColourDetail" xml:space="preserve">
+    <value>Use one of: {0}.</value>
+  </data>
+  <data name="BookingBadHoursTitle" xml:space="preserve">
+    <value>Bad opening hours</value>
+  </data>
+  <data name="BookingUnknownDayDetail" xml:space="preserve">
+    <value>Unknown day of the week.</value>
+  </data>
+  <data name="BookingBadHoursDetail" xml:space="preserve">
+    <value>Hours on {0} must end after they start and must not overlap.</value>
+  </data>
+  <data name="DemoExpiredTitle" xml:space="preserve">
+    <value>Demo expired</value>
+  </data>
+  <data name="DemoExpiredDetail" xml:space="preserve">
+    <value>Your copy of the demo has expired or was never made. Reload to get a fresh one.</value>
+  </data>
+  <data name="DemoFullTitle" xml:space="preserve">
+    <value>Demo full</value>
+  </data>
+  <data name="DemoFullDetail" xml:space="preserve">
+    <value>The demo is busy right now. Try again in a few minutes.</value>
   </data>
 </root>

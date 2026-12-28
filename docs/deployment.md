@@ -84,8 +84,12 @@ All settings can be set as environment variables with `__` between sections.
 | `ForwardedHeaders__KnownNetworks__0` | none | Proxy networks trusted for `X-Forwarded-*` |
 | `RateLimiting__Enabled` | `true` | Rate limiting; `RATE_LIMITING_ENABLED=false` in `.env` turns it off for a load test |
 | `Localization__Languages__0` | `en`, `tr` | Languages the API answers in; see [localization.md](localization.md) |
-| `FeatureManagement__NoteExport` | `true` | Feature flags; see [feature-flags.md](feature-flags.md) |
+| `FeatureManagement__<Name>` | none | Feature flags; see [feature-flags.md](feature-flags.md) |
 | `ConnectionStrings__Default` | `Data Source=/data/app.db` in compose | SQLite file |
+| `Booking__PublicUrl` | `http://localhost:8080` | The site's address, used in the links in booking emails |
+| `Booking__BookingsPerMinute` | `5` | Public bookings and cancellations per address per minute |
+| `Identity__AllowRegistration` | `false` | Open sign-up; leave it off, the owner account is made by an admin |
+| `Demo__Enabled` | `false` | Demo mode: a throwaway database per visitor (`compose.demo.yaml` turns it on); never in a real deployment |
 | `Identity__SignIn__RequireConfirmedEmail` | `true` | Users must confirm their email before signing in |
 | `Passkeys__ServerDomain` | the API's host | WebAuthn relying party id; set it to the site when the frontend is on another host |
 | `Email__FromAddress` | none, required | Sender address |
