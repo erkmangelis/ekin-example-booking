@@ -12,8 +12,8 @@ template with these options:
 - Jobs: an in-process queue and cron schedules on hosted services (`src/Booking.Api/Infrastructure/Jobs`).
 
 It is an example app: appointment booking for a small business (`docs/needs.md` says what it must
-do). The web app in `web/` (React, Vite, TypeScript) builds into `src/Booking.Api/wwwroot`, which
-the API serves. `src/Booking.Api/Demo/` is demo-only machinery (a database copy per visitor) that a
+do). The web app in `web/` (React, Vite, TypeScript) builds into the API's `wwwroot` folder (ignored by
+git), which the API serves. `src/Booking.Api/Demo/` is demo-only machinery (a database copy per visitor) that a
 real deployment leaves off with `Demo:Enabled=false`; keep it out of the booking code.
 
 ## Commands

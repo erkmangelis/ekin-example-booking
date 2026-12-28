@@ -75,6 +75,9 @@ ek new Booking --auth identity --db sqlite --email smtp --jobs hosted --agents c
    rewritten onto other endpoints or removed. **This was the biggest cost of the whole build.**
    Suggest an `--example none` option, or infrastructure tests that bring their own tiny test-only
    endpoint instead of leaning on notes.
+   CI's API compatibility check then fails once on the PR that removes notes (nine "path removed"
+   errors against the generated base). That is the check doing its job, but every real project
+   pays it on day one.
 2. **Account features a one-owner shop does not use.** API keys, passkeys, two-factor, the audit,
    job and user admin endpoints, Turkish messages and API versioning all stayed (removing them was
    more risk than keeping them). They are not wrong, just weight: a small app carries an
