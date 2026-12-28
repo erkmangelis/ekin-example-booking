@@ -1,61 +1,76 @@
-# Booking
+# Booking: an Ekin example
 
-An HTTP API on .NET 10, generated from the `ek-api` template (see `template-origin.json`).
+Appointment booking for a small business, built with [Ekin](https://getekin.dev) 1.5.0 as an
+example and a lab test of the template. Customers pick a service, a person and a free time, and
+get a confirmation email with a link to view or cancel. The owner runs the diary: a week and day
+calendar, manual bookings, cancellations and no-shows, services, team hours and days off, and
+customer data requests. The sample business is Linden Studio, a made-up hair and skin studio.
 
-## Run it
+What it had to do: [docs/needs.md](docs/needs.md). What fit in Ekin and what did not:
+[docs/findings.md](docs/findings.md).
+
+![Customers pick a time](docs/screenshots/customer-time.png)
+
+## Try it
+
+With [Docker Desktop](https://www.docker.com/products/docker-desktop/) running, from this folder
+(PowerShell, Terminal or any shell):
 
 ```bash
-dotnet run --project src/Booking.Api
+docker compose -f compose.demo.yaml up --build
 ```
 
-Open <http://localhost:5080/scalar> for the API reference. Health: `/health/live` and `/health/ready`.
-[docs/api.md](docs/api.md) covers paging, filtering, concurrent edits and safe retries, and
-[docs/background-work.md](docs/background-work.md) covers work that runs outside requests.
-[docs/outbound-http.md](docs/outbound-http.md) covers calling other services safely.
-[docs/analyzers.md](docs/analyzers.md) covers the project's own code rules (EK0001 and on).
-[docs/localization.md](docs/localization.md) covers answering in English, Turkish or another language,
-and [docs/feature-flags.md](docs/feature-flags.md) turning features on and off without a deploy.
+Open <http://localhost:8080>. The first build takes a few minutes. Every browser tab gets its own
+copy of the sample studio: book, cancel, edit anything, and close the tab to start fresh. Nobody
+sees what anyone else typed. "Owner sign in" offers the sample owner in one click. Emails do not
+go out; the **Emails** button in the top bar shows what was sent, with working links. Stop with
+`Ctrl+C`; nothing is kept.
 
-### Sign in
+Port 8080 taken? `$env:DEMO_PORT=8090; docker compose -f compose.demo.yaml up --build` (PowerShell)
+or `DEMO_PORT=8090 docker compose -f compose.demo.yaml up --build`.
 
-1. `POST /v1/auth/register` with `{ "email": "...", "password": "..." }` (12 characters or more).
-2. In Development the confirmation link is written to the console log. Open it.
-3. `POST /v1/auth/login` returns an access token and a refresh token. Send `Authorization: Bearer <accessToken>`.
-4. `POST /v1/auth/refresh` with the refresh token when the access token expires (after 60 minutes).
+Without Docker you need the .NET 10 SDK and Node.js 22:
 
-Two-factor sign-in with an authenticator app is built in: `POST /v1/auth/manage/2fa` returns a
-shared key for the app, and the same endpoint with `{ "enable": true, "twoFactorCode": "..." }`
-turns it on and returns recovery codes. After that, `/login` needs `twoFactorCode` or
-`twoFactorRecoveryCode` as well.
+```bash
+cd web && npm ci && npm run build && cd ..
+dotnet run --project src/Booking.Api --launch-profile demo
+```
 
-Passkeys: a signed-in user calls `POST /v1/auth/passkeys/creation-options`, passes the result to
-`navigator.credentials.create()`, and posts the credential to `POST /v1/auth/passkeys`. To sign in,
-`POST /v1/auth/passkeys/request-options`, `navigator.credentials.get()`, then
-`POST /v1/auth/passkeys/login`. Send cookies on both calls of each pair. If the frontend and the API
-are on different hosts of one site, set `Passkeys:ServerDomain` to the site (for example `example.com`).
+| | |
+| --- | --- |
+| ![The owner's week](docs/screenshots/owner-week.png) | ![Team and hours](docs/screenshots/owner-team.png) |
+| ![How it's built](docs/screenshots/ekin-bar-about.png) | ![The demo inbox](docs/screenshots/demo-inbox.png) |
 
-Browser frontends on the same site (for example a Next.js app on `app.example.com` calling
-`api.example.com`) should use a cookie session instead of tokens:
+![On a phone, in dark mode](docs/screenshots/phone.png)
 
-1. `POST /v1/auth/login?useCookies=true`. The session cookie is HttpOnly, Secure, SameSite=Strict.
-2. `GET /v1/auth/antiforgery`, then send its `token` in the `X-CSRF-TOKEN` header on every
-   POST, PUT, PATCH and DELETE. Requests made with the cookie and without the token get 400.
-3. `POST /v1/auth/logout` ends the session.
+## How it was made
 
-If the frontend calls the API from another origin, list it in `Cors:AllowedOrigins` and set
-`Cors:AllowCredentials` to `true`. A frontend that proxies the API under its own origin needs neither.
+```bash
+ek new Booking --auth identity --db sqlite --email smtp --jobs hosted --agents claude
+```
 
-Account security: passwords found in data breaches are refused; `GET /v1/auth/sessions` lists the
-signed-in devices and `DELETE /v1/auth/sessions/{id}` ends one; changing the email, two-factor
-settings, passkeys or API keys more than five minutes after signing in answers 403
-`reauthentication_required` until the client posts the password to `POST /v1/auth/reauthenticate`.
-Outside Development the app needs `DataProtection:Certificate`
-(`bash scripts/dataprotection-certificate.sh`). Security events go to the `Booking.Security` log
-category. All of it: [docs/account-security.md](docs/account-security.md).
+The first commit is that output, untouched, so `git diff` from it shows everything added for
+booking. Why each option: [docs/findings.md](docs/findings.md#the-command-and-why). The slim bar
+on top of the app is demo-only; it opens the same story inside the app and can be hidden.
 
-To get a confirmed `dev@example.com` user with sample notes, set a password in user secrets before
-the first run: `dotnet user-secrets set DevelopmentSeed:UserPassword "<password>" --project src/Booking.Api`.
+## Develop
 
+```bash
+dotnet user-secrets set DevelopmentSeed:UserPassword "<password>" --project src/Booking.Api
+dotnet run --project src/Booking.Api            # API on http://localhost:5080, reference at /scalar
+cd web && npm ci && npm run dev                  # the web app on http://localhost:5173, proxying /v1
+```
+
+The first run creates `app.db` with the sample studio and the owner `owner@linden.example` with
+that password. Without the demo, sign-up is closed (`Identity:AllowRegistration`), so the owner
+account comes from the seed or an admin.
+
+- [docs/api.md](docs/api.md): the public and owner endpoints, times and time zones, error codes, no double booking.
+- [docs/background-work.md](docs/background-work.md): confirmation, reminder and cancellation emails.
+- [docs/deployment.md](docs/deployment.md): a real deployment with `compose.yaml`, `.env` and HTTPS.
+- [docs/account-security.md](docs/account-security.md): Ekin's account features (two-factor, passkeys, sessions), all still in place.
+
+## Reference
 
 ### Email
 
@@ -70,14 +85,15 @@ dotnet user-secrets set Email:Smtp:Port 1025 --project src/Booking.Api
 dotnet user-secrets set Email:Smtp:Security None --project src/Booking.Api
 ```
 
-In production, set `EMAIL_FROM` and the `SMTP_*` values in `.env`. The messages themselves live in
+In production, set `EMAIL_FROM` and the `SMTP_*` values in `.env`. The booking messages live in
+`src/Booking.Api/Features/Bookings/BookingEmails.cs`, the account ones in
 `src/Booking.Api/Infrastructure/Email/EmailTemplates.cs`.
 
 ### Roles and permissions
 
 Endpoints check permissions; roles grant them. `src/Booking.Api/Features/Auth/Permissions.cs`
 lists both: `admin` can do everything, `auditor` can read everything. Admin endpoints live under
-`/v1/admin`, for example `GET /v1/admin/notes`.
+`/v1/admin`, for example `GET /v1/admin/users`. The owner side, `/v1/owner`, needs `bookings.manage`.
 The roles are seeded by the migrations. Admins change a user's roles with
 `PUT /v1/admin/users/{id}/roles`; the change applies from the user's next sign-in. To make the first
 admin, add the role in the database:
@@ -88,7 +104,7 @@ SELECT u."Id", r."Id" FROM "AspNetUsers" u, "AspNetRoles" r
 WHERE u."NormalizedEmail" = upper('you@example.com') AND r."Name" = 'admin';
 ```
 
-The development seed user `dev@example.com` is an admin.
+The development seed owner `owner@linden.example` is an admin.
 
 ### API keys
 
@@ -97,11 +113,11 @@ creates one, and the response shows the key once:
 
 ```http
 POST /v1/api-keys
-{ "name": "Nightly export", "scopes": ["notes:read"], "expiresInDays": 90 }
+{ "name": "Nightly export", "scopes": ["appointments:read"], "expiresInDays": 90 }
 ```
 
 Send it as the `X-Api-Key` header. A key acts as its owner but only within its scopes
-(`notes:read`, `notes:write`), and it never reaches `/v1/api-keys` or `/v1/admin`. Only a SHA-256
+(`appointments:read`; no booking endpoint takes a key yet), and it never reaches `/v1/api-keys` or `/v1/admin`. Only a SHA-256
 hash is stored. `POST /v1/api-keys/{id}/rotate` issues a replacement and keeps the old key working
 for `overlapHours` (default 0), and `DELETE /v1/api-keys/{id}` revokes it.
 
@@ -139,7 +155,8 @@ src/Booking.Api/
   Infrastructure/Email/   email transports (SMTP, development log) and message templates
   Common/                 shared types: paging, sorting, record metadata, soft delete
   Resources/              messages in English (Messages.resx) and Turkish (Messages.tr.resx)
-  Features/Notes/         the example feature: contracts, endpoints, storage
+  Features/Bookings/      booking: entities, free-time rules, service, endpoints, emails, sample data
+  Demo/                   demo-only: a database copy per visitor and the in-app inbox
   Features/Auth/          ASP.NET Core Identity setup and email senders
   Data/                   AppDbContext, entity configuration, audit interceptor, migrations, development seed
   Features/Audit/         audit history endpoints
@@ -147,15 +164,16 @@ src/Booking.Analyzers/  the project's own code rules, with code fixes in Booking
 tests/Booking.Api.UnitTests/
 tests/Booking.Api.IntegrationTests/
 tests/Booking.Analyzers.Tests/
+web/                      the web app (React, Vite, TypeScript), built into src/Booking.Api/wwwroot
 loadtest/                 k6 load test
 ```
 
 Add a feature as a new folder under `Features/` with its own endpoints, contracts and storage, and
-register it in `Program.cs` the way Notes is.
+register it in `Program.cs` the way Bookings is.
 
 ## Ship it
 
-`docker compose up -d --build` runs the production image locally. [docs/deployment.md](docs/deployment.md)
+`docker compose up -d --build` runs the production image locally once `.env` is filled in (`compose.demo.yaml` is only for trying it). [docs/deployment.md](docs/deployment.md)
 covers the Raspberry Pi or VPS setup with HTTPS through a Cloudflare Tunnel.
 [docs/database.md](docs/database.md) covers migrations, the migration bundle and backups, and
 [docs/dapper.md](docs/dapper.md) hand-written SQL for a hot read path.

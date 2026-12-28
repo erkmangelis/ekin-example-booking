@@ -5,7 +5,7 @@ The API answers in the language the client asks for with `Accept-Language`, from
 `Content-Language` on the response says which one it got.
 
 ```http
-GET /v1/notes/00000000-0000-0000-0000-000000000000
+GET /v1/owner/appointments/00000000-0000-0000-0000-000000000000
 Accept-Language: tr-TR,tr;q=0.9
 
 HTTP/1.1 404 Not Found
@@ -17,7 +17,7 @@ Content-Language: tr
 
 Problem responses: their `title`, their `detail` and every validation error. That covers what the
 framework writes ("Not Found", "The Title field is required.") and what features write
-("A note with this title already exists.").
+("Someone else just took that time, or it is no longer available. Pick another.").
 
 Code keeps writing English. `Localization.Translate`, run on every problem response, looks the
 English text up in `src/Booking.Api/Resources/Messages.resx` and swaps in the caller's language

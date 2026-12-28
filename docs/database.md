@@ -1,9 +1,9 @@
 # Database
 
 SQLite through EF Core and Microsoft.Data.Sqlite. The context is `AppDbContext` in
-`src/Booking.Api/Data`. SQLite suits one API instance on one machine; it has no row version, so
-`EfNoteStore` keeps `Version` itself, and it cannot sort `DateTimeOffset`, so `AppDbContext` stores
-those as UTC ticks.
+`src/Booking.Api/Data`. SQLite suits one API instance on one machine, which is what a small business
+runs. It has no row version, so `Appointment.Version` is a GUID the service changes on each write,
+and it cannot sort `DateTimeOffset`, so `AppDbContext` stores those as UTC ticks.
 
 ## Connection string
 
@@ -14,7 +14,7 @@ the `app-data` volume. The app refuses to start without it.
 ## Local database
 
 None to start: in Development the app creates `app.db`, applies migrations on start
-(`Database:MigrateOnStartup`) and adds sample notes (`Database:SeedDevelopmentData`). Neither runs
+(`Database:MigrateOnStartup`) and adds the sample studio from `SampleData` with the owner `owner@linden.example` (`Database:SeedDevelopmentData`). Neither runs
 in any other environment unless you turn it on. Delete `app.db` to start over.
 
 ## Migrations
@@ -36,14 +36,16 @@ A unit test fails when the model changes without a migration.
 | `ISoftDeletable` | Turns `Remove` into an update that sets `DeletedAt` and `DeletedBy`. |
 | `IAudited` | Writes an `AuditEntry` in the same transaction: the action, each changed property's value before and after, the actor, the time and the trace id. |
 
-A soft-deletable entity also needs a query filter named `SoftDelete.Filter`, as `NoteConfiguration`
-has, and its unique indexes filtered to rows that are not deleted. Read deleted rows with
+A soft-deletable entity also needs a query filter named `SoftDelete.Filter`, as Ekin's template
+shows, and its unique indexes filtered to rows that are not deleted. Read deleted rows with
 `IgnoreQueryFilters([SoftDelete.Filter])`; restore one by setting `DeletedAt` back to null. A save
 that changes nothing writes no audit entry.
 
 Audit entries hold the values they record, so never mark an entity `IAudited` if it keeps secrets in
-plain properties, and give audited entities keys you set before saving (Notes use
-`Guid.CreateVersion7()`). A note's history is `GET /v1/notes/{id}/history`.
+plain properties, and give audited entities keys you set before saving (`Guid.CreateVersion7()`). The booking entities use none of these interfaces:
+customers are not users, so `CreatedBy` would be empty, and `Appointment.CreatedAt` is the time of
+booking that `BookingService` sets (sample data needs past values). Cancelled appointments are kept
+with a status rather than deleted, and erasing a customer anonymises their rows.
 Roles with the `audit.read` permission read every entry at `GET /v1/admin/audit`.
 
 Soft-deleted rows and audit entries are kept until you delete them. Plan a retention rule (for

@@ -7,28 +7,32 @@ builder.AddEmail();
 builder.AddJobs();
 builder.AddIdentityAuth();
 builder.Services.AddApiKeys();
-builder.Services.AddNotes();
-builder.Services.AddNoteApi();
+builder.Services.AddBookings();
+builder.AddDemo();
 
 var app = builder.Build();
 
+app.UseDemo();
 app.UseApiDefaults();
+app.UseClosedRegistration();
+app.UseWebApp();
 app.MapHealthEndpoints();
 
 var api = app.NewVersionedApi();
-// Notes is the first feature with a second version.
-api.MapVersionedGroup(ApiVersions.V1, ApiVersions.V2).MapNoteEndpoints();
-
 var v1 = api.MapVersionedGroup(ApiVersions.V1);
+v1.MapPublicBookingEndpoints();
+v1.MapOwnerEndpoints();
+v1.MapDemoEndpoints(app.Configuration);
 v1.MapAuthEndpoints();
 v1.MapApiKeyEndpoints();
 v1.MapProfileEndpoints();
 
 var admin = v1.MapGroup("/admin").WithTags("Admin");
-admin.MapNoteAdminEndpoints();
 admin.MapAuditAdminEndpoints();
 admin.MapJobAdminEndpoints();
 admin.MapUserAdminEndpoints();
+
+app.MapWebAppFallback();
 
 await app.PrepareDatabaseAsync();
 await app.RunAsync();

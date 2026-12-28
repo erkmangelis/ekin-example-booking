@@ -63,6 +63,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Jobs:RetryDelaySeconds", "0");
         builder.UseSetting("Email:Transport", "Log");
         builder.UseSetting("Email:FromAddress", "noreply@example.com");
+        // The app closes sign-up; the account tests below still need it.
+        builder.UseSetting("Identity:AllowRegistration", "true");
         builder.ConfigureLogging(logging => logging.AddFakeLogging());
         builder.ConfigureTestServices(services =>
         {
