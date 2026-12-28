@@ -65,6 +65,12 @@ ek new Booking --auth identity --db sqlite --email smtp --jobs hosted --agents c
    `SMTP_HOST`, so `docker compose up` stops before it starts. Two lines in `ci.yml` fixed it here;
    the template should write them (or make them optional with `--email smtp`).
 
+7. **Dependabot proposes the .NET 11 EF tool.** The generated `dependabot.yml` keeps
+   `Microsoft.*` and `System.*` packages on .NET 10, but not `dotnet-ef` in
+   `.config/dotnet-tools.json`, so the first run proposed dotnet-ef 11. It also opened 8 PRs the
+   moment the repo got its first push, and all failed on the container gap above. Here
+   `dotnet-ef` is ignored for majors and version-update PRs are off (security updates stay on).
+
 ## Excess: what came along and was not needed
 
 1. **The notes example is woven through everything.** Removing it touched about 40 files: global
