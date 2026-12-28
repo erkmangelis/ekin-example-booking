@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Booking.Analyzers/Booking.Analyzers.csproj" />
+    <Project Path="src/Booking.Analyzers.CodeFixes/Booking.Analyzers.CodeFixes.csproj" />
+    <Project Path="src/Booking.Api/Booking.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Booking.Analyzers.Tests/Booking.Analyzers.Tests.csproj" />
+    <Project Path="tests/Booking.Api.IntegrationTests/Booking.Api.IntegrationTests.csproj" />
+    <Project Path="tests/Booking.Api.UnitTests/Booking.Api.UnitTests.csproj" />
+  </Folder>
+</Solution>
