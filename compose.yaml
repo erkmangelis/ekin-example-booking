@@ -61,7 +61,7 @@ services:
       - "127.0.0.1:${MAILPIT_SMTP_PORT:-1025}:1025"
 
   tunnel:
-    image: cloudflare/cloudflared:2026.11.0
+    image: cloudflare/cloudflared:2026.12.2
     profiles: ["tunnel"]
     restart: unless-stopped
     command: ["tunnel", "--no-autoupdate", "run"]
